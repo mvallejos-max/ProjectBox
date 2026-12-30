@@ -1,0 +1,81 @@
+﻿name: Publicar versión
+
+# Se ejecuta solo cuando se sube una etiqueta como v2.3.1 (lo hace PUBLICAR.bat).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  construir:
+    name: Crear programa para ${{ matrix.nombre }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { so: windows-latest, nombre: Windows }
+          - { so: macos-latest, nombre: Mac Apple Silicon }
+          - { so: macos-15-intel, nombre: Mac Intel }
+    runs-on: ${{ matrix.so }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: La etiqueta debe coincidir con version.txt
+        shell: python
+        run: |
+          import os, sys
+          etiqueta = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          version = open("version.txt", encoding="utf-8").read().strip()
+          if etiqueta != version:
+              sys.exit(f"La etiqueta dice {etiqueta} pero version.txt dice {version}.")
+
+      - name: Instalar herramientas
+        run: python -m pip install -r requisitos.txt
+
+      - name: Guardar el canal de actualizaciones dentro del programa
+        shell: python
+        run: |
+          import os
+          open("canal.txt", "w", encoding="utf-8").write(os.environ["GITHUB_REPOSITORY"])
+
+      - name: Crear el programa
+        run: python construir.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquete-${{ runner.os }}-${{ runner.arch }}
+          path: salida/*
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar la versión
+    needs: construir
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: paquete-*
+          path: paquete
+          merge-multiple: true
+
+      - name: Armar version.json
+        run: python armar_version.py paquete "${GITHUB_REF_NAME#v}" notas.txt
+
+      - name: Crear la versión en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l paquete
+          gh release create "$GITHUB_REF_NAME" paquete/* --title "${GITHUB_REF_NAME#v}" --notes-file notas.txt

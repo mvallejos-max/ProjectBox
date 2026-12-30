@@ -1,0 +1,14 @@
+body { margin: 0; padding: 14px; background-color: #17143a; color: #f3f4f6; font-family: "Segoe UI", sans-serif; font-size: 13px; }
+#cabecera { display: flex; flex-direction: row; align-items: center; margin-bottom: 14px; }
+#punto { width: 9px; height: 9px; border-radius: 5px; background-color: #98a0c4; margin-right: 8px; }
+#punto.si { background-color: #2ee6a6; }
+#titulo { font-size: 17px; font-weight: 700; }
+.tarjeta { background-color: #2a2660; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.etiqueta { color: #c3c9e6; font-size: 10px; margin-bottom: 4px; }
+#proyecto { font-weight: 600; }
+.boton { background-color: #7450ff; color: #ffffff; font-weight: 700; text-align: center; border-radius: 10px; padding: 11px; cursor: pointer; }
+.boton:hover { background-color: #8a6bff; }
+.boton.quieto { background-color: #332f6b; color: #c3c9e6; }
+.pendiente { background-color: #3a3192; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.pendiente .boton { margin-top: 8px; }
+.ayuda { color: #c3c9e6; font-size: 11px; margin: 8px 2px 12px 2px; }

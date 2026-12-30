@@ -1,0 +1,9 @@
+﻿build/
+dist/
+salida/
+publicar/
+__pycache__/
+*.spec
+plugin.ccx
+icono.icns
+*.anterior
