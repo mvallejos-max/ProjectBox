@@ -1,0 +1,1 @@
+Primera versión de ProjectBox: nuevo nombre y logo, carpeta de salida, Windows y Mac.

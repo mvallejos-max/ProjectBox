@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - { so: windows-latest, nombre: Windows }
-          - { so: macos-14, nombre: Mac Apple Silicon }
+          - { so: macos-latest, nombre: Mac Apple Silicon }
           - { so: macos-15-intel, nombre: Mac Intel }
     runs-on: ${{ matrix.so }}
     steps:
@@ -71,6 +71,9 @@ jobs:
           pattern: paquete-*
           path: paquete
           merge-multiple: true
+
+      - name: Notas de la versión
+        run: '[ -f notas.txt ] || echo "Versión ${GITHUB_REF_NAME#v}" > notas.txt'
 
       - name: Armar version.json
         run: python armar_version.py paquete "${GITHUB_REF_NAME#v}" notas.txt
