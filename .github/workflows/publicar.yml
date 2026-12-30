@@ -12,11 +12,11 @@ jobs:
   construir:
     name: Crear programa para ${{ matrix.nombre }}
     strategy:
-      fail-fast: true
+      fail-fast: false        # si un Mac no arranca, los demás siguen y se publican igual
       matrix:
         include:
           - { so: windows-latest, nombre: Windows }
-          - { so: macos-latest, nombre: Mac Apple Silicon }
+          - { so: macos-14, nombre: Mac Apple Silicon }
           - { so: macos-15-intel, nombre: Mac Intel }
     runs-on: ${{ matrix.so }}
     steps:
@@ -56,6 +56,8 @@ jobs:
   publicar:
     name: Publicar la versión
     needs: construir
+    # Publica con lo que se haya podido crear (armar_version.py exige al menos Windows).
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
